@@ -16,3 +16,8 @@ build/
 *.db-wal
 *.db-shm
 .layear/
+
+# Swift build artifacts
+.build/
+*.xcodeproj
+.swiftpm/
