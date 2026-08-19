@@ -46,6 +46,7 @@ struct Doctor: ParsableCommand {
             checks.append(Self.libraryCheck())
             checks.append(Self.ffmpegCheck(config: config))
             checks.append(contentsOf: Self.secretsChecks(config: config))
+            if let claudeCLICheck = Self.claudeCLICheck(config: config) { checks.append(claudeCLICheck) }
             checks.append(Self.outputDirCheck(config: config))
             checks.append(Self.stateDBCheck())
             checks.append(Self.pendingCheck())
@@ -240,6 +241,21 @@ struct Doctor: ParsableCommand {
             )
         }
         return Check(name: name, pass: true, detail: "\(key) is set for \(provider)", hint: nil)
+    }
+
+    // MARK: - 5b. claude CLI (only when llm.provider is claude-cli)
+
+    static func claudeCLICheck(config: Config) -> Check? {
+        guard config.llmProvider == "claude-cli" else { return nil }
+        if let path = which("claude") {
+            return Check(name: "claude-cli", pass: true, detail: "\(path) is on PATH", hint: nil)
+        }
+        return Check(
+            name: "claude-cli",
+            pass: false,
+            detail: "claude not found on PATH, and llm.provider is claude-cli",
+            hint: "install Claude Code, or: layear config set llm.provider anthropic"
+        )
     }
 
     // MARK: - 6. Output directory

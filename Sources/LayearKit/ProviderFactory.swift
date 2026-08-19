@@ -52,11 +52,13 @@ public enum ProviderFactory {
             }
             if let model = config.llmModel { return OllamaProvider(host: host, model: model) }
             return OllamaProvider(host: host)
+        case "claude-cli":
+            return CLIProvider.claude(model: config.llmModel)
         default:
             throw LayearError(
                 code: .usage,
                 message: "unknown llm provider \"\(provider)\"",
-                hint: "layear config set llm.provider anthropic|openai|ollama"
+                hint: "layear config set llm.provider anthropic|openai|ollama|claude-cli"
             )
         }
     }

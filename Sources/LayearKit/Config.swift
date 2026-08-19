@@ -72,7 +72,7 @@ public struct Config: Sendable, Equatable {
     ]
 
     static let sttProviders = ["apple", "deepgram"]
-    static let llmProviders = ["anthropic", "openai", "ollama"]
+    static let llmProviders = ["anthropic", "openai", "ollama", "claude-cli"]
 
     public func value(forKey key: String) -> String? {
         switch key {

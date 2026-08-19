@@ -14,7 +14,9 @@ and every recording that lands becomes a transcript, a summary, action items, an
 searchable markdown file. Nothing to remember to launch. Nothing to install on your phone.
 
 > **Status: v0.1, pre-release.** The pipeline works end to end. The zero-key path needs
-> macOS 26+; below that you need a Deepgram key. No release is tagged yet.
+> macOS 26+; below that you need a Deepgram key. Summaries are zero-key too, via a
+> logged-in Claude Code CLI — `layear config set llm.provider claude-cli`. No release is
+> tagged yet.
 
 ## Install
 
@@ -86,7 +88,8 @@ No accounts, no subscription, no middleman.
 **Speech-to-text:** Apple on-device (`SpeechTranscriber`, the default — no key, no
 network, roughly 69x realtime) · Deepgram
 
-**Summarisation:** Anthropic · OpenAI · local Ollama
+**Summarisation:** Anthropic · OpenAI · local Ollama · your logged-in Claude Code CLI (no
+key, rides your existing subscription)
 
 Keys go to the macOS Keychain via `layear config set`, or come from `LAYEAR_*` environment
 variables. They are never written to a config file. With no LLM configured you still get

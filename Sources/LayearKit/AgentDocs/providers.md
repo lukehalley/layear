@@ -36,9 +36,20 @@ Other STT keys: `stt.locale` (BCP-47, e.g. `en-AU`; defaults to the machine loca
 | `anthropic` | `anthropic.api_key` | `claude-sonnet-5` | |
 | `openai` | `openai.api_key` | `gpt-4o-mini` | |
 | `ollama` | none | `llama3.1:8b` | Local. Host from `llm.ollama.host`, default `http://127.0.0.1:11434`. |
+| `claude-cli` | none | the CLI's own default | Runs the locally installed Claude Code CLI headless (`claude -p`). Rides your existing subscription login — no key, no config beyond installing and logging into Claude Code once. |
 
-Override the model with `llm.model`. Unset `llm.provider` means no summarisation at all:
-the summarise stage fails with `auth`, render still writes the note, `sync` exits 7.
+Override the model with `llm.model` — for `claude-cli` this is passed straight through as
+`--model`. Unset `llm.provider` means no summarisation at all: the summarise stage fails
+with `auth`, render still writes the note, `sync` exits 7.
+
+### `claude-cli` in detail
+
+Each summarise call shells out to `claude -p`, one process per call, roughly **6–8s**
+(mostly fixed CLI startup, not the model). It runs from a scratch directory with no
+`.claude/`, `CLAUDE.md`, or `.mcp.json` — layear never leaks your own agent context into a
+summarisation call, and the call never touches your `~/.claude` setup. `layear doctor`
+checks that `claude` resolves on `PATH` when this provider is configured; if it's missing,
+the hint is to install Claude Code or switch back to a cloud provider.
 
 ## Setting them
 

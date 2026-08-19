@@ -45,6 +45,17 @@ layear config set llm.provider anthropic
 layear config set anthropic.api_key sk-ant-...
 ```
 
+Already have Claude Code installed and logged in? Summaries are zero-key too — no key to
+generate, store, or rotate:
+
+```
+layear config set llm.provider claude-cli
+```
+
+This runs `claude -p` headless per summary, ~6–8s per call. Set `llm.model` to pass a
+specific model alias through as `--model`; leave it unset for the CLI's own default.
+`layear doctor` checks `claude` resolves on `PATH`.
+
 ## 4. Run it
 
 ```
