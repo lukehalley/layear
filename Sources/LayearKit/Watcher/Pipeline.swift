@@ -19,6 +19,11 @@ public struct PipelineDeps {
     public let maxAttempts: Int
     /// Where per-recording stage artifacts live; one subdirectory per Apple uuid.
     public let artifactsDir: URL
+    /// The language every recording is transcribed in — `stt.locale`, or the
+    /// machine's locale when that is unset.
+    public let sttLocale: Locale
+    /// Domain words the provider should bias towards — `stt.keyterms`.
+    public let sttKeyterms: [String]
 
     public init(
         library: AppleLibrary,
@@ -28,7 +33,9 @@ public struct PipelineDeps {
         output: OutputWriter,
         events: @escaping EventSink,
         maxAttempts: Int = 3,
-        artifactsDir: URL = LayearPaths.artifactsDir
+        artifactsDir: URL = LayearPaths.artifactsDir,
+        sttLocale: Locale = .current,
+        sttKeyterms: [String] = []
     ) {
         self.library = library
         self.store = store
@@ -38,6 +45,8 @@ public struct PipelineDeps {
         self.events = events
         self.maxAttempts = maxAttempts
         self.artifactsDir = artifactsDir
+        self.sttLocale = sttLocale
+        self.sttKeyterms = sttKeyterms
     }
 }
 
@@ -266,8 +275,8 @@ public struct Pipeline {
 
             let request = TranscriptionRequest(
                 audioURL: prepared.url,
-                locale: .current,
-                keyterms: [],
+                locale: deps.sttLocale,
+                keyterms: deps.sttKeyterms,
                 durationHint: row.meta.durationS
             )
             let transcript = try await stt.transcribe(request)

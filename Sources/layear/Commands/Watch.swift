@@ -28,7 +28,9 @@ struct Watch: AsyncParsableCommand {
                 stt: try ProviderFactory.stt(config: config),
                 llm: try ProviderFactory.llm(config: config),
                 output: OutputWriter(notesDir: config.outputDirURL),
-                events: sink
+                events: sink,
+                sttLocale: config.locale,
+                sttKeyterms: config.sttKeyterms
             )
 
             let library = AppleLibrary()

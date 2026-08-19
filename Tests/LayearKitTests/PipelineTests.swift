@@ -35,6 +35,31 @@ private struct StubSTT: TranscriptionProvider {
     }
 }
 
+/// Keeps the last request it was handed, so a test can assert what the
+/// pipeline *asked for* rather than only what came back.
+private final class RequestSpySTT: TranscriptionProvider, @unchecked Sendable {
+    let id = "spy.stt"
+    let isLocal = true
+    let preferredInput: AudioInput = .original
+
+    private let lock = NSLock()
+    private var storage: TranscriptionRequest?
+
+    var lastRequest: TranscriptionRequest? {
+        lock.withLock { storage }
+    }
+
+    func transcribe(_ req: TranscriptionRequest) async throws -> Transcript {
+        lock.withLock { storage = req }
+        return Transcript(
+            provider: id,
+            language: "en-AU",
+            segments: [Segment(start: 0, end: 1, text: "Noted.")],
+            costUSD: 0
+        )
+    }
+}
+
 /// Canned summary JSON, valid on the first parse so no repair round-trip runs.
 private struct StubLLM: LLMProvider {
     var id: String = "fake.llm"
@@ -124,7 +149,12 @@ private struct Fixture {
         try Fixture.writeWAV(at: audioURL, seconds: Fixture.durationS)
     }
 
-    func pipeline(stt: (any TranscriptionProvider)? = StubSTT(), llm: (any LLMProvider)? = StubLLM()) -> Pipeline {
+    func pipeline(
+        stt: (any TranscriptionProvider)? = StubSTT(),
+        llm: (any LLMProvider)? = StubLLM(),
+        sttLocale: Locale = .current,
+        sttKeyterms: [String] = []
+    ) -> Pipeline {
         Pipeline(
             deps: PipelineDeps(
                 library: library,
@@ -134,7 +164,9 @@ private struct Fixture {
                 output: output,
                 events: log.sink,
                 maxAttempts: 3,
-                artifactsDir: artifactsDir
+                artifactsDir: artifactsDir,
+                sttLocale: sttLocale,
+                sttKeyterms: sttKeyterms
             )
         )
     }
@@ -207,6 +239,31 @@ private func notePath(_ fixture: Fixture) throws -> String {
 }
 
 // MARK: - Tests
+
+/// `stt.locale` and `stt.keyterms` are only worth configuring if they survive
+/// the trip from `Config` through `PipelineDeps` into the provider's request.
+@Test func configuredLocaleAndKeytermsReachTheProvider() async throws {
+    let fixture = try Fixture()
+    defer { fixture.cleanUp() }
+    try fixture.writeAudio()
+
+    let spy = RequestSpySTT()
+    let pipeline = fixture.pipeline(
+        stt: spy,
+        sttLocale: Locale(identifier: "en-AU"),
+        sttKeyterms: ["Deepgram", "layear"]
+    )
+
+    _ = await pipeline.scan()  // discovers only — a first sighting is never ready
+    #expect(spy.lastRequest == nil)
+
+    _ = await pipeline.scan()
+
+    let request = try #require(spy.lastRequest)
+    #expect(request.locale.identifier(.bcp47) == "en-AU")
+    #expect(request.keyterms == ["Deepgram", "layear"])
+    #expect(request.durationHint == Fixture.durationS)
+}
 
 @Test func stableRecordingIsProcessedEndToEndOnSecondScan() async throws {
     let fixture = try Fixture()
