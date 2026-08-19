@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+dist/
+build/
+.env
+.env.*
+*.log
+
+# never commit real recordings, transcripts, or state
+/notes/
+/recordings/
+*.m4a
+*.wav
+*.waveform
+*.db
+*.db-wal
+*.db-shm
+.layear/
