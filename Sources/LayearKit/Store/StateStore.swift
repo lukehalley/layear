@@ -34,13 +34,15 @@ public struct StageState: Sendable {
     public let attempt: Int
     public let errorCode: String?
     public let artifactPath: String?
+    public let finishedAt: Date?
 
-    public init(stage: StageKind, status: StageStatus, attempt: Int, errorCode: String?, artifactPath: String?) {
+    public init(stage: StageKind, status: StageStatus, attempt: Int, errorCode: String?, artifactPath: String?, finishedAt: Date? = nil) {
         self.stage = stage
         self.status = status
         self.attempt = attempt
         self.errorCode = errorCode
         self.artifactPath = artifactPath
+        self.finishedAt = finishedAt
     }
 }
 
@@ -145,12 +147,14 @@ public final class StateStore {
         let attempt: Int = row["attempt"]
         let errorCode: String? = row["error_code"]
         let artifactPath: String? = row["artifact_path"]
+        let finishedAtStr: String? = row["finished_at"]
         return StageState(
             stage: StageKind(rawValue: stageRaw) ?? .transcribe,
             status: StageStatus(rawValue: statusRaw) ?? .failed,
             attempt: attempt,
             errorCode: errorCode,
-            artifactPath: artifactPath
+            artifactPath: artifactPath,
+            finishedAt: finishedAtStr.flatMap(DateCodec.date)
         )
     }
 
@@ -211,6 +215,22 @@ public final class StateStore {
                 sql: "UPDATE recording SET file_size = ?, file_mtime = ? WHERE apple_uuid = ?",
                 arguments: [size, mtime.map(DateCodec.string), appleUUID]
             )
+        }
+    }
+
+    /// The (size, mtime) recorded by the last `setFileState` for this recording.
+    /// `nil` when the recording is unknown; `(nil, nil)` when it has never had
+    /// a file state written. Readiness detection compares against this.
+    public func fileState(appleUUID: String) throws -> (size: Int64?, mtime: Date?)? {
+        try dbQueue.read { db in
+            guard let row = try Row.fetchOne(
+                db,
+                sql: "SELECT file_size, file_mtime FROM recording WHERE apple_uuid = ?",
+                arguments: [appleUUID]
+            ) else { return nil }
+            let size: Int64? = row["file_size"]
+            let mtimeStr: String? = row["file_mtime"]
+            return (size, mtimeStr.flatMap(DateCodec.date))
         }
     }
 
