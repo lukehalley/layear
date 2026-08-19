@@ -26,7 +26,8 @@ let package = Package(
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "TOMLKit", package: "TOMLKit"),
-            ]
+            ],
+            resources: [.copy("AgentDocs")]
         ),
         .testTarget(
             name: "LayearKitTests",

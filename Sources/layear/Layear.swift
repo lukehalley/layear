@@ -1,11 +1,21 @@
 import ArgumentParser
 
 @main
-struct Layear: ParsableCommand {
+struct Layear: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "layear",
         abstract: "Turn Apple Voice Memos into structured meeting notes",
-        subcommands: [Version.self]
+        subcommands: [
+            Sync.self,
+            Watch.self,
+            List.self,
+            Show.self,
+            TranscribeFile.self,
+            ConfigCmd.self,
+            Doctor.self,
+            AgentCmd.self,
+            Version.self,
+        ]
     )
 }
 
