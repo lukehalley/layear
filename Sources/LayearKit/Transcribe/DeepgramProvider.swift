@@ -49,7 +49,7 @@ public struct DeepgramProvider: TranscriptionProvider {
             throw LayearError(
                 code: .provider,
                 message: "could not reach Deepgram: \(error.localizedDescription)",
-                hint: "check network connectivity, or transcribe on-device: layear transcribe --local"
+                hint: "check network connectivity, or transcribe on-device: layear config set stt.provider apple"
             )
         }
 
@@ -105,19 +105,19 @@ public struct DeepgramProvider: TranscriptionProvider {
             return LayearError(
                 code: .provider,
                 message: "Deepgram rate limited the request (HTTP 429)",
-                hint: "wait and retry, or transcribe on-device: layear transcribe --local"
+                hint: "wait and retry, or transcribe on-device: layear config set stt.provider apple"
             )
         case 500...599:
             return LayearError(
                 code: .provider,
                 message: "Deepgram returned a server error (HTTP \(status))",
-                hint: "wait and retry, or transcribe on-device: layear transcribe --local"
+                hint: "wait and retry, or transcribe on-device: layear config set stt.provider apple"
             )
         default:
             return LayearError(
                 code: .provider,
                 message: "Deepgram request failed (HTTP \(status)): \(excerpt(body))",
-                hint: "check the model name and audio format, or transcribe on-device: layear transcribe --local"
+                hint: "check the model name and audio format, or transcribe on-device: layear config set stt.provider apple"
             )
         }
     }
@@ -162,7 +162,7 @@ public struct DeepgramProvider: TranscriptionProvider {
             throw LayearError(
                 code: .provider,
                 message: "could not decode the Deepgram response: \(error.localizedDescription)",
-                hint: "retry; if it persists, transcribe on-device: layear transcribe --local"
+                hint: "retry; if it persists, transcribe on-device: layear config set stt.provider apple"
             )
         }
 
